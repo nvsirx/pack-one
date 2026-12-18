@@ -1,0 +1,76 @@
+# Pack One — New Starter Context Pack (Codegeist 2026)
+# Category: Apps for Business Teams
+# Bonus targets: Best Agents (rovo:agent) + Best Teamwork Graph integration
+#
+# NOTE: app.id is a placeholder until `forge register` runs against the
+# entrant's Atlassian account; it writes the real id here.
+# Scope changes are a major version: deploy, then `forge install --upgrade`.
+
+modules:
+  rovo:agent:
+    - key: dayone-guide
+      name: Pack One Guide
+      description: >-
+        Builds a new starter's first-week context pack from the Teamwork
+        Graph: who to meet, where the team's work lives, what the team is
+        doing now, and the goals that matter.
+      prompt: resource:agent-resources;dayone-prompt.md
+      conversationStarters:
+        - Create an onboarding pack for my team
+        - Create an onboarding pack for a new starter joining our team
+      actions:
+        - get-onboarding-context
+
+  action:
+    - key: get-onboarding-context
+      name: Get onboarding context
+      function: getOnboardingContext
+      actionVerb: GET
+      description: >-
+        Builds a markdown onboarding Context Pack from the Teamwork Graph:
+        team members, linked Jira and Confluence spaces, current open
+        work, and goals. Use for every onboarding pack request.
+      inputs:
+        person:
+          title: Person
+          type: string
+          required: false
+          description: >-
+            Name or email of the new starter, exactly as the user gave it.
+            Omit if the user did not name a person.
+        team:
+          title: Team
+          type: string
+          required: false
+          description: >-
+            Team name, exactly as the user gave it. Omit if the user did
+            not name a team.
+
+  function:
+    - key: getOnboardingContext
+      handler: index.getOnboardingContext
+
+resources:
+  - key: agent-resources
+    path: prompts
+
+permissions:
+  scopes:
+    # Jira REST user search (person name/email -> accountId)
+    - read:jira-user
+    # Teamwork Graph, one scope per object type read (incl. intermediates)
+    - 'read:graph:user:atlassian'
+    - 'read:graph:team:atlassian'
+    - 'read:graph:project:jira'
+    - 'read:graph:space:confluence'
+    - 'read:graph:issue:jira'
+    - 'read:graph:issue-status:jira'
+    - 'read:graph:goal:atlassian'
+    - 'read:graph:project:atlassian'
+
+app:
+  runtime:
+    name: nodejs22.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
